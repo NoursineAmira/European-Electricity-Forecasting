@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+figures = ["matplotlib>=3.8"]
 
 [project.scripts]
 energy-forecast = "energy_forecast.cli:main"
