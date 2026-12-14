@@ -28,13 +28,13 @@ def calendar(times: pd.DatetimeIndex, country: Country) -> pd.DataFrame:
     )
 
     def day_off(d: pd.DatetimeIndex):
-        return (d.dayofweek >= 5) | d.isin(public)
+        return (d.day_of_week >= 5) | d.isin(public)
 
     return pd.DataFrame(
         {
             "hour": local.hour,
-            "dow": local.dayofweek,
-            "doy": local.dayofyear,
+            "dow": local.day_of_week,
+            "doy": local.day_of_year,
             "month": local.month,
             "holiday": day.isin(public).astype(int),
             "bridge": (~day_off(day) & day_off(day - DAY) & day_off(day + DAY)).astype(int),
