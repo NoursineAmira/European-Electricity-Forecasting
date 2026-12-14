@@ -210,13 +210,13 @@ The quantile-regression backtest (~3,400 fits) took 28 minutes.
 
 So the "cost of weather uncertainty" from step 3 is real but small where it shows up at all
 (3–6% of MAE: DE price 5.7%, ES load 3.4%, NL load 3.0%), and undetectable in the other five
-series (0.4–3.5%).
+series (0.3–3.5%).
 
 ### Error bars on skill (95%, 7-day block bootstrap)
 
 | Skill vs "last week" | DE | FR | ES | NL |
 |---|---|---|---|---|
-| `lgbm`, load | 52% [45, 57] | 68% [62, 73] | 50% [44, 54] | 49% [45, 54] |
+| `lgbm`, load | 52% [45, 57] | 68% [62, 73] | 49% [44, 54] | 49% [45, 54] |
 | `lgbm`, price | 41% [35, 45] | 34% [28, 40] | 36% [29, 43] | 42% [37, 47] |
 | `mstl`, load | 20% [11, 29] | 49% [41, 57] | 15% [2, 25] | 11% [0, 20] |
 | `mstl`, price | 6% [−1, 14] | 20% [12, 27] | 19% [10, 30] | 4% [−3, 11] |

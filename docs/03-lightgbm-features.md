@@ -174,7 +174,7 @@ Full tables in [`results/`](../results). Skill = % lower MAE than "same hour las
 
 | | DE | FR | ES | NL |
 |---|---|---|---|---|
-| `lgbm` (honest) skill | **+52%** | **+68%** | **+50%** | **+49%** |
+| `lgbm` (honest) skill | **+52%** | **+68%** | **+49%** | **+49%** |
 | `lgbm` MAPE | 2.6% | 2.2% | 2.4% | 2.6% |
 | `lgbm_oracle` skill | +52% | +69% | +51% | +50% |
 | `lgbm_noweather` skill | +43% | +47% | +36% | +32% |
@@ -196,7 +196,7 @@ Full tables in [`results/`](../results). Skill = % lower MAE than "same hour las
    2.2–2.6% MAPE. For scale: the official day-ahead load forecasts published by grid operators
    are usually in the 2–3% range. This is a sanity check, not a claim to beat them; their task
    and timing differ.
-2. **The cost of not knowing tomorrow's weather is small: 0.4–6%.** (Corrected in step 5; first
+2. **The cost of not knowing tomorrow's weather is small: 0.3–6%.** (Corrected in step 5; first
    written as 1–4%, which missed German price at 5.7%.) The honest model is barely
    worse than the oracle (DE load 1,389 vs 1,371 MW). The two-day-ahead temperature forecast,
    averaged over 4–5 cities, misses by only ~0.6 °C, and errors at different cities partly cancel.
@@ -217,3 +217,16 @@ Full tables in [`results/`](../results). Skill = % lower MAE than "same hour las
      they're rare, even though they matter enormously on the days they occur (point 4).
 6. **The 90% ranges still under-cover (84–87%).** Same empirical method as step 2, same
    problem. This is step 5's job.
+
+## Known limitations (found in a later review)
+
+1. **`temperature_24h` sees a little observed weather.** The 24 h rolling temperature for the
+   first hours of tomorrow includes 01:00–09:00 UTC today, and the backtest takes those hours
+   from the *observed* archive. In real time, at 10:00, those values are preliminary at best.
+   The feature carries 1–7% of the gain and only part of its window is affected, so the effect
+   on the headline numbers should be small, but it leans optimistic. The fix is to build the
+   window from forecast weather only and re-run the backtest.
+2. **Today's prices go unused.** At 10:00 UTC on day T−1, all of day T−1's day-ahead prices are
+   already public (they were set on day T−2). The price model only reads prices up to 09:00.
+   This costs accuracy, not honesty. A 24 h price lag would need its own availability rule,
+   since every other input is cut at 09:00.
