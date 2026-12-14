@@ -17,7 +17,7 @@ before the truth existed.
 ### Three moving parts
 
 ```
-GitHub Actions (daily, 12:00 UTC)        `live` branch                   Streamlit app
+GitHub Actions (every 3 h)               `live` branch                   Streamlit app
   fetch new data                  ──►    forecast_latest.csv     ──►     reads the CSVs
   replay last 120 days                   history.csv                     (no models, no heavy deps)
   publish tomorrow + fill actuals
@@ -54,8 +54,8 @@ times.
 
 | Series | Load | Price |
 |---|---|---|
-| Germany, France, Netherlands | ✅ | ✅ |
-| Spain | ✅ | ❌ (licence; review point 1) |
+| Germany, France, Netherlands | Yes | Yes |
+| Spain | Yes | No (licence; review point 1) |
 
 ### The app: four pages
 
@@ -165,6 +165,14 @@ weather is fetched up to today. Tomorrow's weather only ever comes from the fore
 smoke-tested headlessly with Streamlit's `AppTest` on every page × country × target (25 renders,
 no errors), plus a Track record run on 10 days of synthetic history. A full local run of
 `energy-forecast live` took 4 minutes on 16 cores.
+
+**Schedule drift** (December 2026). GitHub started the scheduled runs hours late, and the
+delay grew: by early December the 12:00 and 18:00 runs were starting between 23:00 and 09:00
+UTC. From 9 December every run started before the 09:00 cut, so all four load forecasts went
+out with `data_complete = false`, and 30 November and 7 December have no forecast at all.
+*Changed:* the job runs every 3 hours, so some run lands after the data has arrived even when
+GitHub is late. A run still replaces the day's earlier issue, series by series, except that an
+incomplete run never replaces a complete one (`merge_history`, tested in `tests/test_live.py`).
 
 ## Deploying (one-time, by you)
 

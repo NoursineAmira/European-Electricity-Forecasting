@@ -142,8 +142,9 @@ the last 120 days with the same code as the exam (same cut at 09:00, same weekly
 adds the ranges (ACI for load, CQR for price), and keeps only tomorrow's 24 hours. Because it
 rebuilds everything each time, a missed day fixes itself the next day.
 
-**`history.csv`** grows by one issue per day. `merge_history` replaces a same-day issue (the
-18:00 run overwrites the 12:00 one) and keeps all earlier days; `fill_actuals` writes in the
+**`history.csv`** grows by one issue per day. `merge_history` replaces a same-day issue with a
+later run, series by series, unless the later run has less data, and keeps all earlier days;
+`fill_actuals` writes in the
 real values as they arrive. Nothing is ever backfilled, so the track record only contains
 forecasts that existed before the truth did.
 

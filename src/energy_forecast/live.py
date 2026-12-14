@@ -1,8 +1,9 @@
 """Daily public forecast: replay the recent past with the backtest code, publish tomorrow.
 
 Every run rebuilds everything from public data, so a failed or skipped day fixes itself.
-Running twice a day is safe: a later run replaces the same day's issue (it still only uses
-data up to the 09:00 cut; it just has a better chance that all of it has arrived).
+Running several times a day is safe: a later run replaces the same day's issue (it still only
+uses data up to the 09:00 cut; it just has a better chance that all of it has arrived), except
+that a run with incomplete data never replaces one that had it all.
 """
 
 from __future__ import annotations
@@ -41,11 +42,17 @@ def _forecast(cfg: Config, country: str, target: str, spec: dict, today: date) -
 
 
 def merge_history(history: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
-    """Append today's issue, replacing an earlier run of the same day."""
+    """Append today's issue, replacing an earlier run of the same day series by series,
+    unless the earlier run had complete data and the new one doesn't."""
     if history.empty:
         return new
-    same_issue = history["issued"].isin(new["issued"].unique())
-    return pd.concat([history[~same_issue], new], ignore_index=True)
+    keys = ["issued", "country", "target"]
+    was_complete = history.groupby(keys)["data_complete"].all()
+    now_complete = new.groupby(keys)["data_complete"].all()
+    keep_old = was_complete.reindex(now_complete.index, fill_value=False) & ~now_complete
+    new = new[~new.set_index(keys).index.isin(keep_old[keep_old].index)]
+    replaced = history.set_index(keys).index.isin(new.set_index(keys).index)
+    return pd.concat([history[~replaced], new], ignore_index=True)
 
 
 def fill_actuals(history: pd.DataFrame, actuals: dict[tuple[str, str], pd.Series]) -> pd.DataFrame:
@@ -86,7 +93,10 @@ def run_live(cfg: Config, out_dir: Path) -> pd.DataFrame:
         "issued": str(today),
         "run_at_utc": now.strftime("%Y-%m-%d %H:%M"),
         "data_cut_utc": f"{today} {cfg.backtest.issue_hour_utc - 1:02d}:00",
-        "data_complete": {f"{c}/{t}": bool(g["data_complete"].iloc[0]) for (c, t), g in new.groupby(["country", "target"])},
+        "data_complete": {
+            f"{c}/{t}": bool(g["data_complete"].all())
+            for (c, t), g in history[history["issued"] == str(today)].groupby(["country", "target"])
+        },
     }
     (out_dir / "status.json").write_text(json.dumps(status, indent=2))
     return new

@@ -1,11 +1,11 @@
 name: Live forecast
 
-# Twice a day: the 18:00 run replaces the 12:00 one in case some data before the 09:00 UTC
-# cut-off arrived late. Both only use data up to 09:00.
+# Every 3 hours. GitHub often starts scheduled runs hours late, so a fixed time can't be
+# relied on. Every run only uses data up to 09:00 UTC; a later run replaces the day's issue
+# unless it has less of that data than the earlier one.
 on:
   schedule:
-    - cron: "0 12 * * *"
-    - cron: "0 18 * * *"
+    - cron: "0 */3 * * *"
   workflow_dispatch:
 
 permissions:
